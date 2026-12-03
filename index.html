@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rick and Morty</title>
+    <style>
+        body {
+            background-color: darksalmon;
+        }
+        .kozep {
+            display: flex; gap: 10px;
+            justify-content: center;
+        }
+        .kiskep {
+            width: 150px; height: 150px;
+            border: 1px solid black;
+            cursor: pointer;
+        }
+        .kiskep:hover {
+            opacity: 0.8;
+        }
+        .kep {
+            background-color: white;
+            border: 1px solid black;
+            padding: 10px;
+            text-align: center;
+        }
+        .nagykep {
+            border-radius: 10px;
+            box-shadow: 0px 0px 5px black;
+        }
+        #nev {
+            font-size: 16pt;
+            font-weight: bold;
+        }
+    </style>
+    <script>
+        async function getInfo(id, kepId, nevId) {
+            try {
+                let resp = await fetch("https://rickandmortyapi.com/api/character/" + id);
+                let adat = await resp.json();
+                document.getElementById(kepId).src = adat.image;
+                if (nevId != null) {
+                    document.getElementById(nevId).innerText = adat.name + ` (#${sorszam})`;
+                }
+            }catch (error) {
+                console.log(error);
+            }
+        }
+
+        let sorszam = 1;
+        function getKepek() {
+            getInfo(sorszam != 1 ? sorszam-1 : 826, "elozo", null);
+            getInfo(sorszam, "kozepso", "nev");
+            getInfo(sorszam != 826 ? sorszam+1 : 1, "kovetkezo", null);
+        }
+
+        function kovetkezo() {
+            sorszam++; if (sorszam == 827) sorszam = 1;
+            getKepek();
+        }
+
+        function elozo() {
+            sorszam--; if (sorszam == 0) sorszam = 826;
+            getKepek();
+        }
+    </script>
+</head>
+<body onload="getKepek();">
+
+    <div class="kozep">
+        <img id="elozo" class="kiskep" src="loading.gif" onclick="elozo();">
+        <div class="kep">
+            <img id="kozepso" class="nagykep" src="loading.gif"><br>
+            <span id="nev">?</span>
+        </div>
+        <img id="kovetkezo" class="kiskep" src="loading.gif" onclick="kovetkezo();">
+    </div>
+    
+</body>
+</html>
